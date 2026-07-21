@@ -348,30 +348,48 @@ MigrationBackup/
 
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
-/build/ImGuiSample.vcxproj
-/build/ImGuiSample.vcxproj.filters
-/build/editor.vcxproj
-/build/editor.vcxproj.filters
-/build/imgui.ini
-/build/raylib.vcxproj
-/build/raylib.vcxproj.filters
-/build/rlImGui.vcxproj
-/build/rlImGui.vcxproj.filters
-/build/simple.vcxproj
-/build/simple.vcxproj.filters
-/examples/editor.vcxproj
-/examples/editor.vcxproj.filters
-/examples/simple.vcxproj
-/examples/simple.vcxproj.filters
-/premake5.exe
-/rlImGui.sln
+
+# CMake build directories
+/build/
+/cmake-build/
+/cmake-build-*/
+
+
+# Compiled output
+/bin/
+/obj/
+Debug/
+Release/
+x64/
+x86/
+
+# Dear ImGui local settings
+imgui.ini
 *.ini
-raylib-master
-_build
-Catalog
-imgui-master
-build
-Makefile
-*.slnx
-/imgui-1.92.7
-/raylib-6.0
+
+# Unused downloaded dependency folders
+/imgui-master/
+/raylib-master/
+
+# Old Premake-generated Visual Studio solution
+/rlImGui.sln
+
+# Premake generated files
+/premake5.exe
+/premake5
+/premake5.osx
+/premake5.lua
+/premake-mingw.bat
+/premake-VisualStudio.bat
+/Makefile
+/_build/
+
+# Temporary and backup files
+*.tmp
+*.log
+*.pdb
+*.ilk
+*.obj
+*.pch
+*~
+~$*
