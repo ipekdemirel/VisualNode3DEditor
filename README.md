@@ -1,107 +1,170 @@
 <div align="center">
 
-# Nova Editor
+# 🚀 NovaEditor
 
-### A Modern 3D Editor built with C++, raylib, Dear ImGui and imnodes
+### A lightweight visual 3D node-based editor built with C++, raylib, Dear ImGui, rlImGui and imnodes.
 
-<p align="center">
-<img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white">
-<img src="https://img.shields.io/badge/CMake-Build%20System-064F8C?style=for-the-badge&logo=cmake&logoColor=white">
-<img src="https://img.shields.io/badge/raylib-6.0-black?style=for-the-badge">
-<img src="https://img.shields.io/badge/Dear%20ImGui-1.92-blue?style=for-the-badge">
-<img src="https://img.shields.io/badge/rlImGui-Integration-orange?style=for-the-badge">
-<img src="https://img.shields.io/badge/imnodes-Node%20Editor-success?style=for-the-badge">
-<img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows">
-</p>
+---
 
-*A lightweight 3D editor featuring an interactive viewport and a visual node-based interface.*
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue.svg)
+![CMake](https://img.shields.io/badge/CMake-Build-red.svg)
+![raylib](https://img.shields.io/badge/raylib-6.0-black.svg)
+![Dear ImGui](https://img.shields.io/badge/Dear%20ImGui-GUI-blueviolet.svg)
+![imnodes](https://img.shields.io/badge/imnodes-Node%20Editor-success.svg)
+![Platform](https://img.shields.io/badge/Platform-Windows-success.svg)
 
 </div>
 
 ---
 
-# About
+# 📖 Overview
 
-Nova Editor is a lightweight 3D editor written in modern **C++** using **raylib**, **Dear ImGui**, **rlImGui**, and **imnodes**.
+**NovaEditor** is a lightweight visual 3D editor developed in **C++** using **raylib**, **Dear ImGui**, **rlImGui**, and **imnodes**.
 
-The project focuses on building a modern editor from the ground up rather than relying on an existing game engine. By combining a real-time rendering pipeline with an immediate-mode graphical interface and a visual node system, Nova Editor provides a clean and extensible foundation for interactive 3D applications.
+The project demonstrates the core components of a simple editor application by combining a real-time 3D scene with an entity management system, an inspector panel, and a node-based visual scripting interface.
 
-The editor is designed around a modular architecture, allowing each subsystem—from rendering and editor windows to node interactions—to evolve independently while keeping the codebase organized, maintainable, and easy to extend.
-
----
-
-# Features
-
-- Real-time 3D viewport
-- Node-based editor powered by **imnodes**
-- Dear ImGui interface integrated with **raylib**
-- Dockable editor layout
-- Written in modern **C++17**
-- CMake build system
-- Modular architecture
+Its primary goal is to provide a clean foundation for experimenting with editor architecture and visual node systems.
 
 ---
 
-# Technology Stack
+# ✨ Features
 
-| Technology | Purpose |
-|------------|---------|
-| **C++17** | Core programming language |
-| **raylib 6.0** | Rendering, windowing and input |
-| **Dear ImGui** | Immediate-mode graphical user interface |
-| **rlImGui** | Integration layer between raylib and Dear ImGui |
-| **imnodes** | Visual node editor |
-| **CMake** | Cross-platform build system |
+## 🖥️ Scene Editor
+
+- Interactive 3D viewport
+- Real-time scene rendering
+- Orbit camera controls
+- Grid and axis visualization
 
 ---
 
-# Build
+## 📂 Entity Management
 
-## Requirements
+- Hierarchy panel
+- Add Cube
+- Add Sphere
+- Delete selected entity
+- Entity selection
 
-- C++17 compatible compiler
-- CMake 3.20 or newer
-- Git
+---
 
-## Clone
+## 🔧 Inspector
+
+Edit entity properties in real time.
+
+Supported properties:
+
+- Name
+- Visibility
+- Position
+- Rotation
+- Scale
+- Color
+
+---
+
+## 🔗 Visual Node Graph
+
+Each entity owns an independent node graph.
+
+Current node system includes:
+
+- Number Node
+- Add Node
+- Set Position X Node
+
+Example workflow:
+
+```
+Number A
+      \
+       Add ─────► Set Position X
+      /
+Number B
+```
+
+During **Play Mode**, the graph evaluates the connected nodes and updates the selected entity's X position.
+
+---
+
+# 🎮 Play Mode
+
+The editor provides two working modes.
+
+### Edit Mode
+
+- Edit entities
+- Modify node graphs
+- Change transforms
+- Configure the scene
+
+### Play Mode
+
+- Execute node graphs
+- Apply graph results to entities
+- Preview runtime behavior
+
+---
+
+# 🖱️ Controls
+
+| Action | Control |
+|---------|----------|
+| Orbit Camera | Alt + Left Mouse |
+| Pan Camera | Shift + Left Mouse |
+| Zoom | Mouse Wheel or +/- |
+| Select Entity | Hierarchy Panel |
+
+---
+
+# 🛠️ Technologies
+
+- C++17
+- raylib 6.0
+- Dear ImGui
+- rlImGui
+- imnodes
+- CMake
+
+---
+
+# ⚙️ Build
+
+Clone the repository
 
 ```bash
 git clone https://github.com/ipekdemirel/NovaEditor.git
-cd NovaEditor
 ```
 
-## Build
+Generate build files
 
 ```bash
 cmake -S . -B build
-cmake --build build --config Release
 ```
 
-## Run
+Build
 
 ```bash
-.\build\Release\NovaEditor.exe
+cmake --build build --config Debug
 ```
 
-> Depending on your compiler or generator, the executable location may vary.
+Run
+
+```
+build/bin/Debug/NovaEditor.exe
+```
 
 ---
 
-# Dependencies
+# 🎯 Project Goals
 
-Nova Editor is built using the following open-source libraries:
-
-| Library | Purpose |
-|---------|---------|
-| **raylib** | Rendering, window management and input handling |
-| **Dear ImGui** | Immediate-mode graphical user interface |
-| **rlImGui** | Integration between raylib and Dear ImGui |
-| **imnodes** | Visual node editor implementation |
+- Learn editor architecture
+- Practice Dear ImGui integration
+- Explore node-based programming concepts
+- Build a lightweight visual editor using modern C++
 
 ---
 
-# License
+# 📄 License
 
-This project is licensed under the **MIT License**.
-
-See the [LICENSE](LICENSE) file for more information.
+This project is distributed under the **zlib License**.
