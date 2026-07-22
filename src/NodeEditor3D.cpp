@@ -608,4 +608,65 @@ namespace NodeEditor3D
         ImGui::EndChild();
         ImGui::PopID();
     }
+
+    void Draw(
+        float positionX,
+        float positionY,
+        float width,
+        float height,
+        int selectedEntityId,
+        bool isPlaying,
+        float entityPositionX,
+        float entityPositionY,
+        float entityPositionZ
+    )
+    {
+        if (width <= 1.0f || height <= 1.0f)
+        {
+            return;
+        }
+
+        ImGui::SetNextWindowPos(
+            ImVec2(positionX, positionY),
+            ImGuiCond_Always
+        );
+
+        ImGui::SetNextWindowSize(
+            ImVec2(width, height),
+            ImGuiCond_Always
+        );
+
+        ImGui::PushStyleVar(
+            ImGuiStyleVar_WindowPadding,
+            ImVec2(8.0f, 8.0f)
+        );
+
+        const ImGuiWindowFlags windowFlags =
+            ImGuiWindowFlags_NoMove |
+            ImGuiWindowFlags_NoResize |
+            ImGuiWindowFlags_NoCollapse;
+
+        if (ImGui::Begin(
+            "Node Graph",
+            nullptr,
+            windowFlags
+        ))
+        {
+            const ImVec2 availableSize =
+                ImGui::GetContentRegionAvail();
+
+            DrawEmbedded(
+                availableSize.x,
+                availableSize.y,
+                selectedEntityId,
+                isPlaying,
+                entityPositionX,
+                entityPositionY,
+                entityPositionZ
+            );
+        }
+
+        ImGui::End();
+        ImGui::PopStyleVar();
+    }
 }

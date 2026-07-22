@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(
-    VisualNode3DEditor
+    NovaEditor
     VERSION 1.0.0
+    DESCRIPTION "A lightweight 3D game editor built with C++, raylib and Dear ImGui"
     LANGUAGES C CXX
 )
 
@@ -19,24 +20,59 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
+# Derlenen programların yerleştirileceği klasörler
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+
+foreach(CONFIG_TYPE Debug Release RelWithDebInfo MinSizeRel)
+    string(TOUPPER "${CONFIG_TYPE}" CONFIG_TYPE_UPPER)
+
+    set(
+        CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CONFIG_TYPE_UPPER}
+        "${CMAKE_BINARY_DIR}/bin/${CONFIG_TYPE}"
+    )
+
+    set(
+        CMAKE_LIBRARY_OUTPUT_DIRECTORY_${CONFIG_TYPE_UPPER}
+        "${CMAKE_BINARY_DIR}/lib/${CONFIG_TYPE}"
+    )
+
+    set(
+        CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${CONFIG_TYPE_UPPER}
+        "${CMAKE_BINARY_DIR}/lib/${CONFIG_TYPE}"
+    )
+endforeach()
+
 # ============================================================
 # Yerel bağımlılık klasörleri
 # ============================================================
 
 set(RAYLIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/raylib-6.0")
 set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/imgui-1.92.7")
+set(IMNODES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/imnodes")
 
 if(NOT EXISTS "${RAYLIB_DIR}/CMakeLists.txt")
-    message(FATAL_ERROR
+    message(
+        FATAL_ERROR
         "raylib bulunamadi: ${RAYLIB_DIR}\n"
-        "Proje kok dizininde raylib-6.0 klasoru bulunmalidir."
+        "NovaEditor ana klasorunde raylib-6.0 klasoru bulunmalidir."
     )
 endif()
 
 if(NOT EXISTS "${IMGUI_DIR}/imgui.cpp")
-    message(FATAL_ERROR
+    message(
+        FATAL_ERROR
         "Dear ImGui bulunamadi: ${IMGUI_DIR}\n"
-        "Proje kok dizininde imgui-1.92.7 klasoru bulunmalidir."
+        "NovaEditor ana klasorunde imgui-1.92.7 klasoru bulunmalidir."
+    )
+endif()
+
+if(NOT EXISTS "${IMNODES_DIR}/imnodes.cpp")
+    message(
+        FATAL_ERROR
+        "imnodes bulunamadi: ${IMNODES_DIR}\n"
+        "NovaEditor ana klasorunde imnodes klasoru bulunmalidir."
     )
 endif()
 
@@ -109,10 +145,10 @@ add_library(
     rlImGui
     STATIC
 
-    rlImGui.cpp
-    rlImGui.h
-    rlImGuiColors.h
-    imgui_impl_raylib.h
+    "${CMAKE_CURRENT_SOURCE_DIR}/rlImGui.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/rlImGui.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/rlImGuiColors.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/imgui_impl_raylib.h"
 )
 
 target_include_directories(
@@ -151,15 +187,15 @@ add_library(
     imnodes
     STATIC
 
-    imnodes/imnodes.cpp
-    imnodes/imnodes.h
-    imnodes/imnodes_internal.h
+    "${IMNODES_DIR}/imnodes.cpp"
+    "${IMNODES_DIR}/imnodes.h"
+    "${IMNODES_DIR}/imnodes_internal.h"
 )
 
 target_include_directories(
     imnodes
     PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/imnodes"
+    "${IMNODES_DIR}"
     "${IMGUI_DIR}"
 )
 
@@ -183,88 +219,135 @@ set_target_properties(
 )
 
 # ============================================================
-# VisualNode3DEditor uygulaması
+# Nova Editor uygulaması
 # ============================================================
 
 add_executable(
-    VisualNode3DEditor
+    NovaEditor
 
-    src/editor.cpp
-    src/NodeEditor3D.cpp
-    include/NodeEditor3D.h
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/editor.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/NodeEditor3D.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/NodeEditor3D.h"
 )
 
 target_include_directories(
-    VisualNode3DEditor
+    NovaEditor
     PRIVATE
+
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/imnodes"
+    "${CMAKE_CURRENT_SOURCE_DIR}"
     "${IMGUI_DIR}"
     "${RAYLIB_DIR}/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
 target_link_libraries(
-    VisualNode3DEditor
+    NovaEditor
     PRIVATE
+
     rlImGui
     imnodes
     raylib
 )
 
 target_compile_definitions(
-    VisualNode3DEditor
+    NovaEditor
     PRIVATE
+
     IMGUI_DISABLE_OBSOLETE_FUNCTIONS
     IMGUI_DISABLE_OBSOLETE_KEYIO
 )
 
 if(WIN32)
     target_compile_definitions(
-        VisualNode3DEditor
+        NovaEditor
         PRIVATE
+
         _CRT_SECURE_NO_WARNINGS
         NOMINMAX
     )
 endif()
 
 # ============================================================
-# Visual Studio ayarları
+# Kaynak dosyalarını Visual Studio'da gruplandır
+# ============================================================
+
+source_group(
+    "Source Files"
+    FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/editor.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/NodeEditor3D.cpp"
+)
+
+source_group(
+    "Header Files"
+    FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/NodeEditor3D.h"
+)
+
+# ============================================================
+# Visual Studio ve çalışma dizini ayarları
 # ============================================================
 
 set_target_properties(
-    VisualNode3DEditor
+    NovaEditor
     PROPERTIES
-    VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+
+    OUTPUT_NAME "NovaEditor"
+
+    VS_DEBUGGER_WORKING_DIRECTORY
+    "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
 set_property(
     DIRECTORY
     "${CMAKE_CURRENT_SOURCE_DIR}"
     PROPERTY
-    VS_STARTUP_PROJECT VisualNode3DEditor
+    VS_STARTUP_PROJECT NovaEditor
 )
 
 # ============================================================
-# Çıktı klasörleri
+# Resources klasörünü derleme çıktısına kopyala
 # ============================================================
 
-set_target_properties(
-    VisualNode3DEditor
-    PROPERTIES
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/resources")
+    add_custom_command(
+        TARGET NovaEditor
+        POST_BUILD
 
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin"
+        COMMAND
+        "${CMAKE_COMMAND}" -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources"
+        "$<TARGET_FILE_DIR:NovaEditor>/resources"
 
-    RUNTIME_OUTPUT_DIRECTORY_DEBUG
-    "${CMAKE_BINARY_DIR}/bin/Debug"
+        COMMENT
+        "Nova Editor resources klasoru kopyalaniyor..."
+    )
+endif()
 
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE
-    "${CMAKE_BINARY_DIR}/bin/Release"
+# Visual graph dosyası mevcutsa çıktıya kopyala
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/VisualNode3DGraph.vng")
+    add_custom_command(
+        TARGET NovaEditor
+        POST_BUILD
 
-    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO
-    "${CMAKE_BINARY_DIR}/bin/RelWithDebInfo"
+        COMMAND
+        "${CMAKE_COMMAND}" -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/VisualNode3DGraph.vng"
+        "$<TARGET_FILE_DIR:NovaEditor>/VisualNode3DGraph.vng"
 
-    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL
-    "${CMAKE_BINARY_DIR}/bin/MinSizeRel"
-)
+        COMMENT
+        "VisualNode3DGraph.vng kopyalaniyor..."
+    )
+endif()
+
+# ============================================================
+# Bilgilendirme
+# ============================================================
+
+message(STATUS "==========================================")
+message(STATUS "Project        : Nova Editor")
+message(STATUS "Version        : ${PROJECT_VERSION}")
+message(STATUS "C++ Standard   : C++${CMAKE_CXX_STANDARD}")
+message(STATUS "Build directory: ${CMAKE_BINARY_DIR}")
+message(STATUS "==========================================")

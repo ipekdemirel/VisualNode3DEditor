@@ -16,13 +16,15 @@ namespace NodeEditor3D
         float& positionZ
     );
 
-    void DrawEmbedded(
+    void Draw(
+        float positionX,
+        float positionY,
         float width,
         float height,
         int selectedEntityId,
         bool isPlaying,
-        float positionX,
-        float positionY,
-        float positionZ
+        float entityPositionX,
+        float entityPositionY,
+        float entityPositionZ
     );
 }

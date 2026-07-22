@@ -129,9 +129,9 @@ static void DeleteSelectedEntity()
         std::remove_if(
             g_entities.begin(),
             g_entities.end(),
-            [entityIdToDelete](const Entity& entity)
+            [](const Entity& entity)
             {
-                return entity.id == entityIdToDelete;
+                return entity.id == g_selectedEntityId;
             }
         ),
         g_entities.end()
@@ -916,144 +916,116 @@ static void DrawInspector(
         return;
     }
 
-    ImGui::Text("Entity ID: %d", entity->id);
-    ImGui::SameLine();
-    ImGui::TextDisabled(
-        "| %s",
-        entity->type == EntityType::Cube ? "Cube" : "Sphere"
+    ImGui::Text(
+        "Entity ID: %d",
+        entity->id
     );
 
     if (g_isPlaying)
     {
         ImGui::TextColored(
             ImVec4(0.35f, 1.0f, 0.45f, 1.0f),
-            "PLAY MODE - Values are read-only"
+            "PLAY MODE - Inspector is read-only"
         );
     }
 
     ImGui::BeginDisabled(g_isPlaying);
 
-    if (ImGui::CollapsingHeader(
-        "General",
-        ImGuiTreeNodeFlags_DefaultOpen
-    ))
-    {
-        char nameBuffer[128];
+    ImGui::SeparatorText("General");
 
-        std::snprintf(
-            nameBuffer,
-            sizeof(nameBuffer),
-            "%s",
-            entity->name.c_str()
-        );
+    char nameBuffer[128];
 
-        if (ImGui::InputText(
+    std::snprintf(
+        nameBuffer,
+        sizeof(nameBuffer),
+        "%s",
+        entity->name.c_str()
+    );
+
+    if (
+        ImGui::InputText(
             "Name",
             nameBuffer,
             sizeof(nameBuffer)
-        ))
-        {
-            entity->name = nameBuffer;
-        }
-
-        ImGui::Checkbox("Visible", &entity->visible);
+        )
+        )
+    {
+        entity->name = nameBuffer;
     }
 
-    if (ImGui::CollapsingHeader(
-        "Transform",
-        ImGuiTreeNodeFlags_DefaultOpen
-    ))
+    ImGui::Checkbox(
+        "Visible",
+        &entity->visible
+    );
+
+    ImGui::SeparatorText("Transform");
+
+    ImGui::DragFloat3(
+        "Position",
+        &entity->position.x,
+        0.05f
+    );
+
+    ImGui::DragFloat3(
+        "Rotation",
+        &entity->rotation.x,
+        1.0f
+    );
+
+    ImGui::DragFloat3(
+        "Scale",
+        &entity->scale.x,
+        0.05f,
+        0.05f,
+        20.0f
+    );
+
+    entity->scale.x =
+        std::max(entity->scale.x, 0.05f);
+
+    entity->scale.y =
+        std::max(entity->scale.y, 0.05f);
+
+    entity->scale.z =
+        std::max(entity->scale.z, 0.05f);
+
+    ImGui::SeparatorText("Appearance");
+
+    float color[4] =
     {
-        ImGui::DragFloat3(
-            "Position",
-            &entity->position.x,
-            0.05f
-        );
+        entity->color.r / 255.0f,
+        entity->color.g / 255.0f,
+        entity->color.b / 255.0f,
+        entity->color.a / 255.0f
+    };
 
-        ImGui::DragFloat3(
-            "Rotation",
-            &entity->rotation.x,
-            1.0f
-        );
-
-        ImGui::DragFloat3(
-            "Scale",
-            &entity->scale.x,
-            0.05f,
-            0.05f,
-            20.0f
-        );
-
-        entity->scale.x = std::max(entity->scale.x, 0.05f);
-        entity->scale.y = std::max(entity->scale.y, 0.05f);
-        entity->scale.z = std::max(entity->scale.z, 0.05f);
-    }
-
-    if (ImGui::CollapsingHeader(
-        "Appearance",
-        ImGuiTreeNodeFlags_DefaultOpen
-    ))
+    if (
+        ImGui::ColorEdit4(
+            "Color",
+            color
+        )
+        )
     {
-        float color[4] =
+        entity->color = Color
         {
-            entity->color.r / 255.0f,
-            entity->color.g / 255.0f,
-            entity->color.b / 255.0f,
-            entity->color.a / 255.0f
+            static_cast<unsigned char>(
+                std::clamp(color[0], 0.0f, 1.0f) * 255.0f
+            ),
+            static_cast<unsigned char>(
+                std::clamp(color[1], 0.0f, 1.0f) * 255.0f
+            ),
+            static_cast<unsigned char>(
+                std::clamp(color[2], 0.0f, 1.0f) * 255.0f
+            ),
+            static_cast<unsigned char>(
+                std::clamp(color[3], 0.0f, 1.0f) * 255.0f
+            )
         };
-
-        if (ImGui::ColorEdit4("Color", color))
-        {
-            entity->color = Color
-            {
-                static_cast<unsigned char>(
-                    std::clamp(color[0], 0.0f, 1.0f) * 255.0f
-                ),
-                static_cast<unsigned char>(
-                    std::clamp(color[1], 0.0f, 1.0f) * 255.0f
-                ),
-                static_cast<unsigned char>(
-                    std::clamp(color[2], 0.0f, 1.0f) * 255.0f
-                ),
-                static_cast<unsigned char>(
-                    std::clamp(color[3], 0.0f, 1.0f) * 255.0f
-                )
-            };
-        }
     }
 
-    ImGui::EndDisabled();
-    ImGui::Spacing();
+    ImGui::Separator();
 
-    if (ImGui::CollapsingHeader(
-        "Node Graph",
-        ImGuiTreeNodeFlags_DefaultOpen
-    ))
-    {
-        const float graphHeight =
-            std::max(
-                330.0f,
-                ImGui::GetContentRegionAvail().y - 42.0f
-            );
-
-        NodeEditor3D::DrawEmbedded(
-            ImGui::GetContentRegionAvail().x,
-            graphHeight,
-            entity->id,
-            g_isPlaying,
-            entity->position.x,
-            entity->position.y,
-            entity->position.z
-        );
-    }
-
-    ImGui::Spacing();
-    ImGui::BeginDisabled(g_isPlaying);
-
-    if (ImGui::Button(
-        "Delete Entity",
-        ImVec2(-1.0f, 0.0f)
-    ))
+    if (ImGui::Button("Delete Entity"))
     {
         DeleteSelectedEntity();
     }
@@ -1164,21 +1136,18 @@ int main()
         const float toolbarHeight = 52.0f;
         const float statusHeight = 32.0f;
         const float hierarchyWidth = 250.0f;
-
-        const float inspectorWidth =
-            std::clamp(
-                screenWidth * 0.42f,
-                560.0f,
-                760.0f
-            );
+        const float inspectorWidth = 330.0f;
 
         const float contentTop =
             menuHeight + toolbarHeight;
 
-        const float contentHeight =
+        const float nodeGraphHeight = 330.0f;
+
+        const float upperContentHeight =
             screenHeight -
             contentTop -
-            statusHeight;
+            statusHeight -
+            nodeGraphHeight;
 
         DrawToolbar(
             menuHeight,
@@ -1190,7 +1159,7 @@ int main()
             0.0f,
             contentTop,
             hierarchyWidth,
-            contentHeight
+            upperContentHeight
         );
 
         g_sceneView.DrawWindow(
@@ -1199,14 +1168,29 @@ int main()
             screenWidth -
             hierarchyWidth -
             inspectorWidth,
-            contentHeight
+            upperContentHeight
         );
 
         DrawInspector(
             screenWidth - inspectorWidth,
             contentTop,
             inspectorWidth,
-            contentHeight
+            upperContentHeight
+        );
+
+        Entity* selectedEntity =
+            GetSelectedEntity();
+
+        NodeEditor3D::Draw(
+            0.0f,
+            contentTop + upperContentHeight,
+            screenWidth,
+            nodeGraphHeight,
+            selectedEntity != nullptr ? selectedEntity->id : -1,
+            g_isPlaying,
+            selectedEntity != nullptr ? selectedEntity->position.x : 0.0f,
+            selectedEntity != nullptr ? selectedEntity->position.y : 0.0f,
+            selectedEntity != nullptr ? selectedEntity->position.z : 0.0f
         );
 
         DrawStatusBar(
